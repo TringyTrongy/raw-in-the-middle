@@ -1,0 +1,13 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { batter, step, raw, colour, until, shape, VOLUME, OIL, ROOM, CELL, NR } from '../src/fry.js';
+const size = (b) => { let v = 0; for (let a = 0; a < b.on.length; a++) if (b.on[a]) v += 2 * Math.PI * ((a % NR) + 0.5) * CELL * CELL * CELL * 2; return v; };
+test('every shape uses the same amount of batter', () => { for (const p of [0, 0.3, 0.5, 0.8, 1]) assert.ok(Math.abs(size(batter(p)) / VOLUME - 1) < 0.04, `${p}`); });
+test('no thumb is a ball, and a hole only opens once the thumb goes through', () => { assert.equal(shape(0).R, 0); assert.equal(shape(0.3).hole, 0); assert.ok(shape(0.8).hole * 2 > 0.01); });
+test('nothing gets hotter than the oil or colder than the room', () => { const b = batter(0.4); for (let i = 0; i < 900; i++) step(b); for (let a = 0; a < b.on.length; a++) assert.ok(b.T[a] >= ROOM - 1e-9 && b.T[a] <= OIL + 1e-9); });
+test('nothing goes past boiling while it still holds water', () => { const b = batter(0); for (let i = 0; i < 900; i++) step(b); for (let a = 0; a < b.on.length; a++) if (b.on[a] && b.water[a] > 0.001) assert.ok(b.T[a] <= 100.001, `${b.T[a]}`); });
+test('batter left in oil at room temperature does nothing', () => { const b = batter(0.8, ROOM); for (let i = 0; i < 500; i++) step(b); assert.equal(raw(b), 1); assert.ok(colour(b) < 0.001); });
+test('the raw part only shrinks and the crust only darkens', () => { const b = batter(0); let r = 1, c = 0; for (let i = 0; i < 700; i++) { step(b); assert.ok(raw(b) <= r && colour(b) >= c); r = raw(b); c = colour(b); } });
+test('a wider hole always sets sooner', () => { let last = Infinity; for (let p = 0; p <= 1.001; p += 0.1) { const { time } = until(p); assert.ok(time < last, `${p}: ${time}`); last = time; } });
+test('a ball is burnt by the time it sets, and a ring is golden', () => { assert.ok(until(0).colour > 2.5); const ring = until(0.8).colour; assert.ok(ring > 0.45 && ring < 1.65, `${ring}`); });
+test('a golden ball is still raw inside', () => { const b = batter(0); while (colour(b) < 1) step(b); assert.ok(raw(b) > 0.3, `${raw(b)}`); });
+test('hotter oil makes the ball worse, not better', () => { const f = (o) => { const b = batter(0, o); while (colour(b) < 1) step(b); return raw(b); }; assert.ok(f(195) > f(177)); });
