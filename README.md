@@ -12,7 +12,7 @@ Push your thumb through the batter, or leave it as a ball. Put it in the oil, ta
 |---|---|---|
 | No hole | 8:30 | burnt |
 | A dent | 6:48 | burnt |
-| 4 mm hole | 4:10 | golden |
+| 4 mm hole | 4:10 | well browned |
 | 11 mm hole | 3:27 | golden |
 | 17 mm hole | 2:54 | golden |
 
